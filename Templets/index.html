@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neumorphic Fake News Detector</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+ 
+
+  <style>
+    /* CSS Variables for a clean, modular design */
+    :root {
+      --bg-color: #e0e5ec;
+      --container-color: #e0e5ec;
+      --main-text-color: #333;
+      --shadow-light: #ffffff;
+      --shadow-dark: #a8b0c0;
+      --primary-color: #4CAF50; /* Green for realism */
+      --secondary-color: #F44336; /* Red for falsehood */
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      color: var(--main-text-color);
+    }
+
+    /* ----------------------------------
+       Section: Main Container (The key Neumorphic element)
+       ---------------------------------- */
+    .container {
+      position: relative;
+      background: var(--container-color);
+      border-radius: 40px;
+      padding: 50px;
+      width: 700px;
+      text-align: center;
+      box-shadow: 10px 10px 20px var(--shadow-dark),
+                 -10px -10px 20px var(--shadow-light);
+      transition: all 0.3s ease-in-out;
+    }
+
+    h1 {
+      font-weight: 600;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      color: var(--main-text-color);
+      text-shadow: 1px 1px 2px var(--shadow-light),
+                  -1px -1px 2px var(--shadow-dark);
+    }
+
+    /* ----------------------------------
+       Section: Form Elements (also Neumorphic)
+       ---------------------------------- */
+    textarea {
+      width: 100%;
+      border-radius: 20px;
+      border: none;
+      padding: 25px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 30px;
+      resize: vertical;
+      min-height: 180px;
+      background: var(--container-color);
+      box-shadow: inset 5px 5px 10px var(--shadow-dark),
+                  inset -5px -5px 10px var(--shadow-light);
+      color: var(--main-text-color);
+      transition: all 0.3s ease-in-out;
+    }
+
+    textarea:focus {
+      box-shadow: inset 2px 2px 5px var(--shadow-dark),
+                  inset -2px -2px 5px var(--shadow-light);
+    }
+
+    button {
+      width: 100%;
+      padding: 20px;
+      border: none;
+      border-radius: 20px;
+      background: var(--container-color);
+      color: var(--main-text-color);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 8px 8px 16px var(--shadow-dark),
+                  -8px -8px 16px var(--shadow-light);
+      transition: all 0.3s ease-in-out;
+    }
+    
+    button:hover:not(:disabled) {
+      box-shadow: 4px 4px 8px var(--shadow-dark),
+                  -4px -4px 8px var(--shadow-light);
+      transform: scale(0.98);
+    }
+
+    button:active:not(:disabled) {
+      box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                  inset -4px -4px 8px var(--shadow-light);
+      transform: scale(1);
+    }
+
+    button:disabled {
+      color: #999;
+      cursor: not-allowed;
+      box-shadow: inset 2px 2px 5px var(--shadow-dark),
+                  inset -2px -2px 5px var(--shadow-light);
+    }
+    
+    .loading-indicator {
+      margin: 20px 0;
+      display: none;
+    }
+    .loading-indicator p {
+      color: var(--main-text-color);
+      font-weight: bold;
+      animation: pulseText 1.5s infinite;
+    }
+
+    @keyframes pulseText {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    /* ----------------------------------
+       Section: Result & History
+       ---------------------------------- */
+    .result {
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 20px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--main-text-color);
+      box-shadow: 8px 8px 16px var(--shadow-dark),
+                  -8px -8px 16px var(--shadow-light);
+    }
+
+    .fake {
+      color: var(--secondary-color);
+    }
+
+    .real {
+      color: var(--primary-color);
+    }
+
+    .result span {
+      font-size: 40px;
+      margin-right: 10px;
+    }
+
+    .history {
+      margin-top: 40px;
+      text-align: left;
+      background: var(--container-color);
+      border-radius: 20px;
+      padding: 25px;
+      max-height: 250px;
+      overflow-y: auto;
+      box-shadow: inset 5px 5px 10px var(--shadow-dark),
+                  inset -5px -5px 10px var(--shadow-light);
+    }
+
+    .history h3 {
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 1.2em;
+      text-align: center;
+      color: var(--main-text-color);
+    }
+
+    .timeline {
+      padding-left: 0;
+      border-left: none;
+    }
+
+    .history-item {
+      margin-bottom: 20px;
+      position: relative;
+      color: var(--main-text-color);
+      padding: 15px;
+      border-radius: 15px;
+      background: var(--container-color);
+      box-shadow: 4px 4px 8px var(--shadow-dark),
+                  -4px -4px 8px var(--shadow-light);
+      transition: all 0.3s ease-in-out;
+    }
+
+    .history-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 2px 2px 5px var(--shadow-dark),
+                  -2px -2px 5px var(--shadow-light);
+    }
+
+    .history-item::before {
+      content: "";
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 2px 2px 5px var(--shadow-dark),
+                  -2px -2px 5px var(--shadow-light);
+    }
+
+    .history-fake::before { background: var(--secondary-color); }
+    .history-real::before { background: var(--primary-color); }
+
+    /* ----------------------------------
+       Section: Mobile Responsiveness
+       ---------------------------------- */
+    @media (max-width: 768px) {
+      .container {
+        width: 90%;
+        padding: 30px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+      .result {
+        font-size: 18px;
+        padding: 15px;
+      }
+      .history {
+        max-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📰 Fake News Detector</h1>
+    
+    <div id="result-container" style="display: none;"></div>
+    <div id="history-container" style="display: none;"></div>
+
+    <form id="detectionForm">
+      <textarea id="newsTextarea" rows="6" placeholder="Paste news article here..."></textarea>
+      <div id="loading-indicator" class="loading-indicator">
+        <p>Analyzing...</p>
+      </div>
+      <button type="submit" id="analyzeButton">Check News</button>
+    </form>
+  </div>
+
+  <script>
+    // In-memory history storage
+    let history = [];
+
+    const newsTextarea = document.getElementById('newsTextarea');
+    const analyzeButton = document.getElementById('analyzeButton');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const resultContainer = document.getElementById('result-container');
+    const historyContainer = document.getElementById('history-container');
+    const detectionForm = document.getElementById('detectionForm');
+
+    // Simulate a prediction
+    function simulatePrediction(text) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const prediction = text.toLowerCase().includes('conspiracy') || text.toLowerCase().includes('unproven') ? 'FAKE' : 'REAL';
+          resolve(prediction);
+        }, 2000); // 2-second delay to simulate network latency
+      });
+    }
+
+    // Render the history items
+    function renderHistory() {
+      historyContainer.innerHTML = '';
+      historyContainer.style.display = 'block';
+
+      const historyTitle = document.createElement('h3');
+      historyTitle.textContent = '📝 Prediction History';
+      historyContainer.appendChild(historyTitle);
+
+      const timelineDiv = document.createElement('div');
+      timelineDiv.className = 'timeline';
+
+      history.forEach((item, index) => {
+        const historyItem = document.createElement('div');
+        historyItem.className = `history-item ${item.prediction === 'FAKE' ? 'history-fake' : 'history-real'}`;
+        historyItem.innerHTML = `${index + 1}. "${item.text.substring(0, 50)}..." → ${item.prediction}`;
+        timelineDiv.appendChild(historyItem);
+      });
+
+      historyContainer.appendChild(timelineDiv);
+    }
+
+    detectionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = newsTextarea.value.trim();
+
+      if (text === '') {
+        alert('Please enter some text to analyze.');
+        return;
+      }
+
+      // Show loading state
+      analyzeButton.disabled = true;
+      analyzeButton.innerHTML = 'Analyzing...';
+      loadingIndicator.style.display = 'block';
+      resultContainer.style.display = 'none';
+
+      const prediction = await simulatePrediction(text);
+
+      // Hide loading state
+      analyzeButton.disabled = false;
+      analyzeButton.innerHTML = 'Check News';
+      loadingIndicator.style.display = 'none';
+
+      // Update the result section
+      const resultClass = prediction === 'FAKE' ? 'fake' : 'real';
+      const resultEmoji = prediction === 'FAKE' ? '❌' : '✅';
+      resultContainer.innerHTML = `
+        <div class="result ${resultClass}">
+          <span>${resultEmoji}</span> Prediction: ${prediction}
+        </div>
+      `;
+      resultContainer.style.display = 'block';
+
+      // Add to history and re-render
+      history.push({ text, prediction });
+      renderHistory();
+      
+      // Clear the textarea for the next entry
+      newsTextarea.value = '';
+    });
+  </script>
+</body>
+</html>
